@@ -1,25 +1,25 @@
 # Install the image's Python packages with pip, not uv
 
-**Status:** in progress (go-ahead from William Emerison Six <billsix@gmail.com>, 2026-12-01)
-**Priority:** 3
-**Difficulty:** 1
-**Part of:** github.com/billsix/runClaudeInContainer `tasks/replace-uv-with-pip-in-python-image-advice.md` (the decision and the new rule)
+**Archived:** 2026-12-01
+**Part of:** github.com/billsix/runClaudeInContainer `tasks/archive/2026/12/01/replace-uv-with-pip-in-python-image-advice.md` (the decision and the new rule)
 
-## BLUF
+The image no longer uses uv. The editable self-installs (`entrypoint/shell.sh`,
+`entrypoint/jupyter.sh`, the `format` recipe) are `pip install --quiet --no-deps --no-index
+--no-build-isolation -e .`, `uv` left `entrypoint/01-install-base.sh`, and the image sets
+`PIP_DISABLE_PIP_VERSION_CHECK=1`.
 
-The dependency install in the `Dockerfile` is already pip. uv is left only in the editable
-self-installs (`entrypoint/shell.sh`, `entrypoint/jupyter.sh`, the `format` recipe) and in
-`entrypoint/01-install-base.sh`. Switch those to pip and drop the package. Done means no uv in the
-build, and the image and `make format` pass.
+**A deliberate exception to the house rule stays.** The dependency install was already plain pip,
+without `--force-reinstall`, so the dnf packages visible through `--system-site-packages` count as
+satisfied. Fedora's `python3-pyopengl` carries the EGL-under-Wayland patch the GL demos need, and
+a venv copy would shadow it. The `Dockerfile` comment now states this as an exception to
+runClaudeInContainer `tasks/reference/python-coding-standard.md` rather than contrasting uv. Such
+per-project choices are runClaudeInContainer `tasks/decide-system-packages-per-project.md`.
 
-## Context
+**Checked 2026-12-01 (nested):** `make image` exits 0. Through `make shell-exec`, `multivariatemath`
+is installed editable from `/mvm`, and `import OpenGL` resolves to Fedora's
+`/usr/lib/python3.15/site-packages/OpenGL`.
 
-- **A deliberate exception to the house rule stays.** runClaudeInContainer
-  `tasks/reference/python-coding-standard.md` says every package goes into `/venv` with
-  `pip install --force-reinstall`. This repo instead installs with plain pip so the dnf packages
-  visible through `--system-site-packages` count as satisfied: Fedora's `python3-pyopengl` carries
-  a patch that selects EGL under Wayland, which the GL demos need, and a venv copy from PyPI would
-  shadow it. The switch keeps that; the follow-up runClaudeInContainer
-  `tasks/decide-system-packages-per-project.md` is where such per-project choices get decided.
-- The Dockerfile comments that contrast pip with uv are reworded to stand alone.
-- No CI workflow and no `CLAUDE.md`.
+**`make format` was already red, before this change:** ruff reported 62 errors (42 autofixed, 20
+left, five of them B018) and ty 54 diagnostics, 35 of them `invalid-type-form` for `any` used as a
+type, in source this change does not touch. The formatter's rewrites of four `src/` files were
+reverted, and the red baseline is its own task, `tasks/fix-red-format-baseline.md`. No CI workflow.
