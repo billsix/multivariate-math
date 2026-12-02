@@ -1,6 +1,7 @@
 # Migrate the container from Debian trixie to Fedora 44, on the gacalc model
 
 **Status:** implemented 2026-07-08 — gate results in the "Implementation notes" section below
+
 **Created:** 2026-07-08
 
 ## Implementation notes (2026-07-08)

@@ -1,6 +1,7 @@
 # Add `image-export` / `image-import` Makefile targets
 
 **Status:** proposed — needs go-ahead
+
 **Created:** 2026-06-13
 
 ## Goal

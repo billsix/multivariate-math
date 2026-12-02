@@ -1,6 +1,7 @@
 # Migrate from pyimgui (billsix fork) to imgui-bundle
 
 **Status:** implemented 2026-07-07 (+ EGL fix 2026-07-08) — image + static gates pass; GUI needs Bill's on-display re-test
+
 **Created:** 2026-07-07
 
 ## Follow-up fix (2026-07-08): "Attempt to retrieve context when no valid context"

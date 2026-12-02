@@ -1,7 +1,9 @@
 # Remove the vestigial static-image texture path; fix the axis early-return
 
 **Status:** proposed — needs go-ahead. Created 2026-08-27 (William Emerison Six <billsix@gmail.com>).
+
 **Priority:** 5
+
 **Difficulty:** 2
 
 ## Goal

@@ -9,6 +9,7 @@ shell+jupyter, gacalc-shaped `update-emacs-packages` target, Dockerfile
 USE_EMACS block reduced to `dnf install emacs`, `.gitignore` +=
 `*.elc`/`*.eln`. Remaining check that's Bill's: `make shell USE_EMACS=1` and
 confirm emacs loads the vendored packages interactively.
+
 **Created:** 2026-07-08
 
 ## Goal (Bill, 2026-07-08)

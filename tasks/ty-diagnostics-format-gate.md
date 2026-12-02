@@ -4,6 +4,7 @@
 out of scope of the gate-honesty fix that surfaced it)
 
 **Priority:** 4
+
 **Difficulty:** 6
 
 ## How this surfaced

@@ -5,6 +5,7 @@ Bill chose gacalc's pyproject-extras + uv model (on Fedora 44) over the
 mvp-style requirements.txt mechanism proposed here; that task absorbs this
 one's goal (all deps installed at image build, into the venv). The
 current-state survey below is still accurate background.
+
 **Created:** 2026-07-08
 
 ## Goal

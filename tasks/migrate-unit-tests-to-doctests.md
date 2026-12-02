@@ -3,9 +3,13 @@
 **Status:** proposed — needs go-ahead. **Thin:** this project currently has **no test suite and no
 `make test`** (see Context) — the investigation may conclude there is little to migrate and the
 real work is deciding whether to add doctests + a test gate at all.
+
 **Priority:** 8
+
 **Difficulty:** 3
+
 **Created:** 2026-10-27 (William Emerison Six <billsix@gmail.com>)
+
 **Updated:** 2026-10-27 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

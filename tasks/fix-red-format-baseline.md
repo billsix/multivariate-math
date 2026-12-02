@@ -1,7 +1,9 @@
 # `make format` is red on master: 20 ruff errors and 54 ty diagnostics
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 4
+
 **Difficulty:** 4
 
 ## BLUF

@@ -6,6 +6,7 @@ label strings render, ty at 45 diagnostics vs 46 baseline, ruff clean), and
 label-content tweaks → tasks/crossproduct-label-fixes.md; the two mvp
 backports (Pillow Transpose enum, VAO save/restore) →
 modelviewprojection tasks/backport-labels-fixes-from-mvm.md.
+
 **Created:** 2026-07-08
 
 ## Implementation notes (2026-07-08)
