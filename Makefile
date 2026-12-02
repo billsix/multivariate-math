@@ -152,7 +152,7 @@ format: image ## (container) ruff + ty over the source (entrypoint/format.sh)
 		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		-c 'set -e; source /venv/bin/activate; cd /mvm; \
-		    uv pip install --python $$(which python) --no-deps --no-index --no-build-isolation -e .; \
+		    pip install --quiet --no-deps --no-index --no-build-isolation -e .; \
 		    bash /format.sh'
 
 .PHONY: pdfs

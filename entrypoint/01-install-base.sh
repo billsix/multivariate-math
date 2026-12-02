@@ -2,7 +2,7 @@
 #
 # 01-install-base.sh -- the always-needed Fedora packages: the toolchain plus the
 # heavy/native Python packages that come from dnf (the venv is --system-site-packages,
-# so uv/pip see these as already satisfied and don't re-download from PyPI).
+# so pip sees these as already satisfied and doesn't re-download from PyPI).
 #
 # One package group per script, no options: WHICH optional groups also get installed is
 # decided by the Dockerfile's ARG `if` blocks (or by a human choosing which scripts to
@@ -43,5 +43,4 @@ dnf install -y \
     ruff \
     tmux \
     ty \
-    uv \
     which

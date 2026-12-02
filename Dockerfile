@@ -21,7 +21,7 @@ COPY entrypoint/01-install-base.sh \
      entrypoint/04-install-notebook-tex.sh /usr/local/bin/
 
 # Toolchain + the heavy/native Python packages from dnf (the venv below is
-# --system-site-packages, so uv sees these as satisfied and doesn't re-download
+# --system-site-packages, so pip sees these as satisfied and doesn't re-download
 # them from PyPI).  python3-pyopengl in particular SHOULD come from dnf: Fedora
 # patches PyOpenGL to auto-select the EGL platform under Wayland, which is how
 # the GL demos find the context GLFW creates (the Makefile's PYOPENGL_PLATFORM
@@ -59,13 +59,15 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
 # build step.
 COPY pyproject.toml setup.py LICENSE /mvm/
 COPY src /mvm/src
-# pip, NOT uv, for this dependency-RESOLVING install: pip treats the dnf
-# packages visible through the --system-site-packages venv as already
-# satisfied, while uv resolves in isolation and installs PyPI copies into the
-# venv -- which shadow the system ones on sys.path.  That must not happen to
-# python3-pyopengl (Fedora's carries the auto-EGL-under-Wayland patch the GL
-# demos rely on).  The runtime editable installs (shell.sh/jupyter.sh) keep
-# using uv: with --no-deps there is nothing to resolve.
+# Plain pip, without --force-reinstall, for this dependency-RESOLVING install:
+# pip treats the dnf packages visible through the --system-site-packages venv
+# as already satisfied, so it installs no PyPI copies into the venv that would
+# shadow the system ones on sys.path.  That must not happen to python3-pyopengl
+# (Fedora's carries the auto-EGL-under-Wayland patch the GL demos rely on).
+# This is a deliberate exception to the house rule of a venv copy of every
+# package (github.com/billsix/runClaudeInContainer
+# tasks/reference/python-coding-standard.md).
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN --mount=type=cache,target=/root/.cache/pip \
     export VIRTUAL_ENV_DISABLE_PROMPT=1 && source /venv/bin/activate && \
     cd /mvm && python -m pip install --no-build-isolation ".[dev,notebooks,jupyter]" && \
