@@ -7,7 +7,7 @@ description = "Animations and proofs for multivariate math"
 # Runtime dependencies -- what the demos need to import and run.  The heavy
 # native ones (numpy, pillow, PyOpenGL, sympy, matplotlib) are satisfied by
 # dnf packages through the --system-site-packages venv (see Dockerfile), so
-# uv only downloads the rest from PyPI.
+# pip only downloads the rest from PyPI.
 dependencies = [
     "galgebra",
     "glfw",
