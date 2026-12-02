@@ -6,15 +6,17 @@
 
 ## Goal
 
-Add the OCI-image save/load convenience targets that **modelviewprojection** already has, so the built
-image can be archived to a tar (to move it to an offline/air-gapped machine, or snapshot a known-good
-build) and reloaded later without a rebuild. Part of standardizing this target pair across all the
-container-template projects — see the "Makefile contract" in `~/.claude/CLAUDE.md`.
+Add the OCI-image save/load convenience targets that **modelviewprojection** already
+has, so the built image can be archived to a tar (to move it to an offline/air-gapped
+machine, or snapshot a known-good build) and reloaded later without a rebuild. Part of
+standardizing this target pair across all the container-template projects — see the
+"Makefile contract" in `~/.claude/CLAUDE.md`.
 
 ## Reference implementation
 
-`modelviewprojection/modelviewprojection/Makefile` (the only project that had it as of 2026-06-13;
-its copy hardcodes `podman`, lacks `.PHONY`, and doesn't gitignore the tar — fixed below):
+`modelviewprojection/modelviewprojection/Makefile` (the only project that had it as of
+2026-06-13; its copy hardcodes `podman`, lacks `.PHONY`, and doesn't gitignore the tar —
+fixed below):
 
 ```make
 image-export: ## export the OCI image
@@ -25,13 +27,14 @@ image-import: ## import the OCI image, "make image-import FILE=foo.tar"
 
 ## Current state
 
-`multivariate-math/multivariate-math` has neither target. It already defines `CONTAINER_CMD` and `CONTAINER_NAME` (= `multivariate-math`),
-so the standard form drops straight in.
+`multivariate-math/multivariate-math` has neither target. It already defines
+`CONTAINER_CMD` and `CONTAINER_NAME` (= `multivariate-math`), so the standard form drops
+straight in.
 
 ## Proposed targets (improved over mvp's)
 
-Improvements over the mvp original: use `$(CONTAINER_CMD)` (not a hardcoded `podman`, matching the rest
-of the Makefile), mark both `.PHONY`, and gitignore the exported tars.
+Improvements over the mvp original: use `$(CONTAINER_CMD)` (not a hardcoded `podman`,
+matching the rest of the Makefile), mark both `.PHONY`, and gitignore the exported tars.
 
 ```make
 .PHONY: image-export
@@ -45,22 +48,28 @@ image-import: ## import an OCI image tar: make image-import FILE=foo.tar
 
 ## Notes / decisions
 
-- **Gitignore the artifacts:** add `$(CONTAINER_NAME)-*.tar` (i.e. `multivariate-math-*.tar`) — or just `*.tar` —
-  to `.gitignore`; the exported tars are large and must never be committed.
-- **No `image` prerequisite by default:** `save` needs the image to already exist, so leaving
-  `image-export` without an `image` dep makes it error cleanly rather than silently triggering a long
-  rebuild. Add `image-export: image` if you'd rather it always builds first.
-- **Nested podman:** `save`/`load` start no container, so they need no `--cgroups=disabled` and run
-  fine nested.
-- **`image-import` requires `FILE=`** — `make image-import FILE=multivariate-math-06-13-2026_12-00-00.tar`.
-  Optional guard: `@test -n "$(FILE)" || { echo 'set FILE=foo.tar'; exit 1; }`.
+- **Gitignore the artifacts:** add `$(CONTAINER_NAME)-*.tar` (i.e.
+  `multivariate-math-*.tar`) — or just `*.tar` — to `.gitignore`; the exported tars are
+  large and must never be committed.
+- **No `image` prerequisite by default:** `save` needs the image to already exist, so
+  leaving `image-export` without an `image` dep makes it error cleanly rather than
+  silently triggering a long rebuild. Add `image-export: image` if you'd rather it
+  always builds first.
+- **Nested podman:** `save`/`load` start no container, so they need no
+  `--cgroups=disabled` and run fine nested.
+- **`image-import` requires `FILE=`** —
+  `make image-import FILE=multivariate-math-06-13-2026_12-00-00.tar`. Optional guard:
+  `@test -n "$(FILE)" || { echo 'set FILE=foo.tar'; exit 1; }`.
 
 ## Acceptance
 
 - `make help` lists `image-export` and `image-import` with `##` descriptions.
-- `make image-export` writes `multivariate-math-<timestamp>.tar`; `make image-import FILE=…` reloads it.
+- `make image-export` writes `multivariate-math-<timestamp>.tar`;
+  `make image-import FILE=…` reloads it.
 - The exported tar pattern is gitignored.
 
 ## Resolution (2026-07-08)
 
-Delivered as part of the Debian->Fedora 44 migration (debian-to-fedora44-gacalc-model.md): the rewritten Makefile carries the standard pair — .PHONY, $(CONTAINER_CMD), ##-documented — and .gitignore covers *.tar.
+Delivered as part of the Debian->Fedora 44 migration
+(debian-to-fedora44-gacalc-model.md): the rewritten Makefile carries the standard pair —
+.PHONY, $(CONTAINER_CMD), ##-documented — and .gitignore covers \*.tar.
