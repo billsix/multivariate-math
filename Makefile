@@ -154,6 +154,7 @@ format: image ## (container) ruff + ty over the source (entrypoint/format.sh)
 		-c 'set -e; source /venv/bin/activate; cd /mvm; \
 		    pip install --quiet --no-deps --no-index --no-build-isolation -e .; \
 		    bash /format.sh'
+	$(MAKE) format-markdown
 
 .PHONY: pdfs
 pdfs: image ## (container) build the proofs (proofs/*.tex) into PDFs in ./output
@@ -199,3 +200,9 @@ image-import: ## import an OCI image tar: make image-import FILE=foo.tar
 .PHONY: help
 help:
 	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+
+.PHONY: format-markdown
+format-markdown: image ## Rewrap the repo's Markdown to 88 columns (mdformat in the image; .mdformat.toml)
+	$(CONTAINER_CMD) run $(PODMAN_RUN_FLAGS) --rm --entrypoint /bin/bash \
+		-v $(CURDIR):/markdown:z -w /markdown $(CONTAINER_NAME) \
+		entrypoint/format-markdown.sh
