@@ -17,6 +17,8 @@ COPY entrypoint/dotfiles/ /root/
 # Dockerfile (build plumbing); `dnf upgrade` ran in the earlier layer above.
 COPY entrypoint/01-install-base.sh \
      entrypoint/02-install-emacs.sh \
+     entrypoint/install-basedpyright.sh \
+     entrypoint/basedpyright-requirements.txt \
      entrypoint/03-install-spyder.sh \
      entrypoint/04-install-notebook-tex.sh /usr/local/bin/
 
