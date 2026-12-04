@@ -3,15 +3,14 @@
 # -------------
 # %%
 import sympy
-import galgebra
 from galgebra.ga import Ga
-from galgebra.printer import latex
 from galgebra.mv import Mv
+from galgebra.printer import latex
 
 # tell sympy to use our printing by default
 sympy.init_printing(latex_printer=latex, use_latex="mathjax")
 
-from IPython.display import Math
+from IPython.display import Math, display
 
 # %% [markdown]
 # Define the coordinate system
@@ -63,7 +62,7 @@ def project(self: Mv, onto: Mv) -> Mv:
     return (self | onto) / onto
 
 
-galgebra.mv.Mv.project = project
+Mv.project = project
 
 
 # %%
@@ -71,7 +70,7 @@ def reject(self: Mv, away_from: Mv) -> Mv:
     return (self ^ away_from) / away_from
 
 
-galgebra.mv.Mv.reject = reject
+Mv.reject = reject
 
 
 # %%
@@ -84,7 +83,7 @@ def rotate(self: Mv, from_vec: Mv, to_vec: Mv) -> Mv:
     ) + self.reject(away_from=plane)
 
 
-galgebra.mv.Mv.rotate = rotate
+Mv.rotate = rotate
 
 # %%
 # fmt: off

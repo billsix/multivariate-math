@@ -6,3 +6,6 @@
 
 # Markdown: rewrap to 88 columns with mdformat
 5d8e9816b7852927c99a601e9ae2cf9a7f29f313
+
+# ruff format after trailing commas: wrapped calls stack one argument per line
+47346c657bc71be439186e6a3d4ef8c3e6e5cac3

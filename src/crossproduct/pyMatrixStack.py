@@ -34,7 +34,7 @@ class MatrixStack(Enum):
     modelviewprojection = 5
 
 
-__modelStack__ = [
+__modelStack__: list[np.ndarray] = [
     np.matrix(
         [
             [1.0, 0.0, 0.0, 0.0],
@@ -46,7 +46,7 @@ __modelStack__ = [
     )
 ]
 
-__viewStack__ = [
+__viewStack__: list[np.ndarray] = [
     np.matrix(
         [
             [1.0, 0.0, 0.0, 0.0],
@@ -58,7 +58,7 @@ __viewStack__ = [
     )
 ]
 
-__projectionStack__ = [
+__projectionStack__: list[np.ndarray] = [
     np.matrix(
         [
             [1.0, 0.0, 0.0, 0.0],

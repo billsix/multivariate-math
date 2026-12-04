@@ -25,6 +25,7 @@ import os
 import sys
 from dataclasses import dataclass
 from enum import Enum, auto
+from typing import Any
 
 # When using a pure python backend, prefer to import glfw before
 # imgui_bundle (so that you end up using the standard glfw, not the
@@ -42,30 +43,14 @@ from OpenGL.GL import (
     GL_DEPTH_BUFFER_BIT,
     GL_DEPTH_TEST,
     GL_LESS,
-    GL_LINEAR,
-    GL_RED,
-    GL_REPEAT,
-    GL_TEXTURE_2D,
-    GL_TEXTURE_MAG_FILTER,
-    GL_TEXTURE_MIN_FILTER,
-    GL_TEXTURE_WRAP_S,
-    GL_TEXTURE_WRAP_T,
-    GL_TRUE,
-    GL_UNSIGNED_BYTE,
-    glBindTexture,
     glClear,
     glClearColor,
     glClearDepth,
     glDepthFunc,
     glDisable,
     glEnable,
-    glGenerateMipmap,
-    glGenTextures,
-    glTexImage2D,
-    glTexParameteri,
     glViewport,
 )
-from PIL import Image, ImageOps
 from renderer import (
     Camera,
     Vector,
@@ -81,7 +66,7 @@ if not glfw.init():
 glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)
 glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 3)
 glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
-glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, GL_TRUE)
+glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, glfw.TRUE)
 
 
 window = glfw.create_window(800, 800, "Cross Product Visualization", None, None)
@@ -120,7 +105,8 @@ def toggle_fullscreen(window, state: WindowState) -> None:
     if state.fullscreen:
         glfw.set_window_monitor(
             window,
-            None,
+            # No monitor means windowed mode (GLFW API); the stub requires a monitor.
+            None,  # ty: ignore[invalid-argument-type]
             state.saved_x,
             state.saved_y,
             state.saved_w,
@@ -173,7 +159,6 @@ glfw.set_key_callback(window, on_key)
 
 
 def scroll_callback(window, xoffset, yoffset):
-    global g
     # Don't zoom the camera while the cursor is over the menubar / a menu.
     if imgui.get_io().want_capture_mouse:
         return
@@ -249,47 +234,47 @@ class StepNumber(Enum):
 
 @dataclass
 class Globals:
-    vec1: any
-    vec2: any
-    vec3: any
-    swap: any
-    camera: any
-    use_ortho: any
-    animation_time: any
-    current_animation_start_time: any
-    animation_time_multiplier: any
-    animation_paused: any
-    draw_first_relative_coordinates: any
-    do_first_rotate: any
-    draw_second_relative_coordinates: any
-    do_second_rotate: any
-    draw_third_relative_coordinates: any
-    do_third_rotate: any
-    project_onto_yz_plane: any
-    rotate_yz_90: any
-    undo_rotate_z: any
-    undo_rotate_y: any
-    undo_rotate_x: any
-    do_scale: any
-    use_ortho: any
-    new_b: any
-    angle_x: any
-    draw_coordinate_system_of_natural_basis: any
-    do_remove_ground: any
-    step_number: any
-    draw_undo_rotate_x_relative_coordinates: any
-    draw_undo_rotate_y_relative_coordinates: any
-    draw_undo_rotate_z_relative_coordinates: any
-    auto_rotate_camera: any
-    seconds_per_operation: any
-    auto_play: any
-    time_at_beginning_of_previous_frame: any
+    vec1: Any
+    vec2: Any
+    vec3: Any
+    swap: Any
+    camera: Any
+    use_ortho: Any
+    animation_time: Any
+    current_animation_start_time: Any
+    animation_time_multiplier: Any
+    animation_paused: Any
+    draw_first_relative_coordinates: Any
+    do_first_rotate: Any
+    draw_second_relative_coordinates: Any
+    do_second_rotate: Any
+    draw_third_relative_coordinates: Any
+    do_third_rotate: Any
+    project_onto_yz_plane: Any
+    rotate_yz_90: Any
+    undo_rotate_z: Any
+    undo_rotate_y: Any
+    undo_rotate_x: Any
+    do_scale: Any
+    new_b: Any
+    angle_x: Any
+    draw_coordinate_system_of_natural_basis: Any
+    do_remove_ground: Any
+    step_number: Any
+    draw_undo_rotate_x_relative_coordinates: Any
+    draw_undo_rotate_y_relative_coordinates: Any
+    draw_undo_rotate_z_relative_coordinates: Any
+    auto_rotate_camera: Any
+    seconds_per_operation: Any
+    auto_play: Any
+    time_at_beginning_of_previous_frame: Any
     highlight_x: bool
     highlight_y: bool
     highlight_z: bool
     highlight_relative_x: bool
     highlight_relative_y: bool
     highlight_relative_z: bool
+    vec3_after_rotate: Any = None
 
 
 g = Globals(
@@ -343,7 +328,6 @@ advance_requested = False
 
 
 def initiliaze_vecs() -> None:
-    global g
     if not g.swap:
         g.vec1 = Vector(x=3.0, y=4.0, z=5.0, r=1.0, g=0.5, b=0.0, highlight=False)
         g.vec2 = Vector(x=-1.0, y=2.0, z=2.0, r=0.5, g=0.0, b=1.0, highlight=False)
@@ -359,7 +343,7 @@ initiliaze_vecs()
 g.camera = Camera(r=22.0, rot_y=math.radians(45.0), rot_x=math.radians(35.264))
 
 
-def handle_inputs(previous_mouse_position) -> None:
+def handle_inputs(previous_mouse_position) -> tuple[float, float] | None:
     if glfw.get_key(window, glfw.KEY_RIGHT) == glfw.PRESS:
         g.camera.rot_y -= math.radians(1.0)
         g.use_ortho = False
@@ -451,35 +435,6 @@ def restart() -> None:
 
 # initiliaze
 restart()
-
-
-# Load a math image, and make the black white, and white black
-def load_and_flip_image(image_path):
-    return ImageOps.invert(Image.open(image_path).convert("L"))
-
-
-# Function to bind the image to an OpenGL texture
-def generate_texture(image):
-    image_data = np.array(list(image.getdata()), np.uint8)
-    texture_id = glGenTextures(1)
-    glBindTexture(GL_TEXTURE_2D, texture_id)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
-    glTexImage2D(
-        GL_TEXTURE_2D,
-        0,
-        GL_RED,
-        image.width,
-        image.height,
-        0,
-        GL_RED,
-        GL_UNSIGNED_BYTE,
-        image_data,
-    )
-    glGenerateMipmap(GL_TEXTURE_2D)
-    return texture_id
 
 
 def current_animation_ratio() -> float:
@@ -596,7 +551,7 @@ REL_FLAG: dict[StepNumber, str] = {
 def process_pre_step_transitions() -> None:
     """Transitions out of beginning/rotate_z/rotate_y.  These ran BEFORE the
     frame's rotation blocks in the old in-window UI; keep that order."""
-    global g, advance_requested
+    global advance_requested
     if not (advance_requested or g.auto_play):
         return
     if g.step_number == StepNumber.beginning:
@@ -641,7 +596,7 @@ def process_post_step_transitions() -> None:
     """Transitions from rotate_x onward.  These ran AFTER the frame's rotation
     blocks in the old in-window UI -- the Show Triangle transition reads the
     model matrix with this frame's rotations applied."""
-    global g, advance_requested
+    global advance_requested
     if not (advance_requested or g.auto_play):
         return
     if g.step_number != StepNumber.beginning and current_animation_ratio() < 0.999999:
@@ -784,7 +739,10 @@ def menubar() -> None:
         menu_action("Restart", "R", restart)
         menu_action("AutoPlay", "P", lambda: toggle("auto_play"), selected=g.auto_play)
         _, g.seconds_per_operation = imgui.slider_float(
-            "Seconds / step", g.seconds_per_operation, 0.25, 5.0
+            "Seconds / step",
+            g.seconds_per_operation,
+            0.25,
+            5.0,
         )
         flag = REL_FLAG.get(g.step_number)
         if flag is not None:
@@ -867,10 +825,7 @@ def menubar() -> None:
     imgui.end_main_menu_bar()
 
 
-with (
-    compile_shader("lines.vert", "lines.frag", "lines.geom") as lines_shader,
-    compile_shader("image.vert", "image.frag", None) as image_shader,
-):
+with compile_shader("lines.vert", "lines.frag", "lines.geom") as lines_shader:
 
     def draw_ground(
         time: float,
@@ -891,7 +846,14 @@ with (
         zx: bool = False,
     ) -> None:
         do_draw_lines(
-            lines_shader, unit_circle_vertices(), time, width, height, xy, yz, zx
+            lines_shader,
+            unit_circle_vertices(),
+            time,
+            width,
+            height,
+            xy,
+            yz,
+            zx,
         )
 
     def draw_vector(v: Vector, width: int, height: int) -> None:
@@ -931,7 +893,8 @@ with (
 
         width, height = glfw.get_framebuffer_size(window)
         glViewport(0, 0, width, height)
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+        # PyOpenGL's constants are ints at runtime; its stubs type them as Constant.
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)  # ty: ignore[unsupported-operator]
 
         glEnable(GL_DEPTH_TEST)
 
@@ -973,13 +936,10 @@ with (
         # the math-coordinate frame, for placing the axis labels
         coords_M = np.array(ms.get_current_matrix(ms.MatrixStack.model))
 
-        if g.draw_coordinate_system_of_natural_basis:
-            if not g.do_remove_ground:
-                draw_ground(g.animation_time, width, height)
-                draw_ground(g.animation_time, width, height, xy=False, zx=True)
-                draw_unit_circle(
-                    g.animation_time, width, height, xy=True, yz=True, zx=True
-                )
+        if g.draw_coordinate_system_of_natural_basis and not g.do_remove_ground:
+            draw_ground(g.animation_time, width, height)
+            draw_ground(g.animation_time, width, height, xy=False, zx=True)
+            draw_unit_circle(g.animation_time, width, height, xy=True, yz=True, zx=True)
 
         draw_axis(
             width,
