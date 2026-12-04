@@ -1,29 +1,23 @@
 # Python: wrapped calls stack one argument per line (trailing commas)
 
-**Status:** in progress (overnight batch, 2026-12-04)
+**Created:** 2026-12-04 (William Emerison Six <billsix@gmail.com>). **Done:**
+2026-12-04, overnight batch, branch `overnight-2026-12-04`.
 
-**Priority:** 3
-
-**Difficulty:** 2
-
-**Created:** 2026-12-04 (William Emerison Six <billsix@gmail.com>)
-
-## BLUF
+## What was done
 
 The shared Python coding standard says a wrapped call, signature or display stacks its
 items one per line, by a trailing comma after the last item
 (github.com/billsix/runClaudeInContainer `tasks/reference/python-coding-standard.md`, "A
-wrapped call stacks its arguments one per line"). Add those commas with the shared tool
-`add_trailing_commas.py` (same repository, `tasks/reference/`), then `ruff format`. Done
-means a second run of the tool adds nothing and the gates pass.
+wrapped call stacks its arguments one per line"). The shared tool
+`add_trailing_commas.py` (same repository, `tasks/reference/`) added the commas, and
+`ruff format` stacked them.
 
-## Scope
+- **Scope:** every tracked `.py` file of this repository's own (`src/`, `setup.py`),
+  with `format.sh`'s `--line-length=88`. Left out: the vendored Emacs tree under
+  `entrypoint/dotfiles/`.
 
-every tracked `.py` file of this repository's own (`src/`, `setup.py`), with
-`format.sh`'s `--line-length=88`. Left out: the vendored Emacs tree under
-`entrypoint/dotfiles/`.
+- **Commits:** 6 commas in 2 files, then `ruff format` (`47346c6`). A second run of the
+  tool added nothing. The format commits are in `.git-blame-ignore-revs`.
 
-## Progress
-
-- [x] The tool added 6 commas in 2 files (this commit).
-- [ ] `ruff format`, then the gates.
+- **Gates:** `entrypoint/format.sh` (ruff check, ruff format, ty, mdformat) clean; the
+  repository has no test suite.
