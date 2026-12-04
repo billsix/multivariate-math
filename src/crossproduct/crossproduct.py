@@ -42,30 +42,15 @@ from OpenGL.GL import (
     GL_DEPTH_BUFFER_BIT,
     GL_DEPTH_TEST,
     GL_LESS,
-    GL_LINEAR,
-    GL_RED,
-    GL_REPEAT,
-    GL_TEXTURE_2D,
-    GL_TEXTURE_MAG_FILTER,
-    GL_TEXTURE_MIN_FILTER,
-    GL_TEXTURE_WRAP_S,
-    GL_TEXTURE_WRAP_T,
     GL_TRUE,
-    GL_UNSIGNED_BYTE,
-    glBindTexture,
     glClear,
     glClearColor,
     glClearDepth,
     glDepthFunc,
     glDisable,
     glEnable,
-    glGenerateMipmap,
-    glGenTextures,
-    glTexImage2D,
-    glTexParameteri,
     glViewport,
 )
-from PIL import Image, ImageOps
 from renderer import (
     Camera,
     Vector,
@@ -451,35 +436,6 @@ def restart() -> None:
 
 # initiliaze
 restart()
-
-
-# Load a math image, and make the black white, and white black
-def load_and_flip_image(image_path):
-    return ImageOps.invert(Image.open(image_path).convert("L"))
-
-
-# Function to bind the image to an OpenGL texture
-def generate_texture(image):
-    image_data = np.array(list(image.getdata()), np.uint8)
-    texture_id = glGenTextures(1)
-    glBindTexture(GL_TEXTURE_2D, texture_id)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
-    glTexImage2D(
-        GL_TEXTURE_2D,
-        0,
-        GL_RED,
-        image.width,
-        image.height,
-        0,
-        GL_RED,
-        GL_UNSIGNED_BYTE,
-        image_data,
-    )
-    glGenerateMipmap(GL_TEXTURE_2D)
-    return texture_id
 
 
 def current_animation_ratio() -> float:

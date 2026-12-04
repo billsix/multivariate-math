@@ -1,39 +1,27 @@
 # Remove the vestigial static-image texture path; fix the axis early-return
 
-**Status:** proposed — needs go-ahead. Created 2026-08-27 (William Emerison Six
-<billsix@gmail.com>).
+**Created:** 2026-08-27 (William Emerison Six <billsix@gmail.com>). **Done:**
+2026-12-04, overnight batch, branch `overnight-2026-12-04`.
 
-**Priority:** 5
+## Decision (William Emerison Six <billsix@gmail.com>, 2026-12-04)
 
-**Difficulty:** 2
+(a) Delete the static-image path: `_labels.py` already degrades gracefully when
+`texExpToPng` is absent, so no fallback is wanted.
 
-## Goal
+## What was done
 
-The crossproduct demo's math labels are now produced at runtime by `texExpToPng`
-(`tasks/reference/crossproduct-demo-architecture.md`), which superseded an older
-static-image path that is still in the tree but never called. Remove (or explicitly
-mark) that dead code, and fix a suspect early return the review surfaced.
-
-## Plan
-
-- [ ] **Vestigial static-image path** — `generate_texture`
-  (`src/crossproduct/crossproduct.py:468`) and `do_draw_image`
-  (`src/crossproduct/renderer.py:482`) are defined but never called in the frame loop
-  (superseded by the `_labels.py` `texExpToPng` billboards). Remove them + the unused
-  `src/crossproduct/images/*.png`, or mark them dead with a comment if kept
-  intentionally.
-- [ ] **`vertices_of_axis` early return** — `src/crossproduct/renderer.py:371` returns
-  after building a single axis arrow's vertices. Confirm whether it should build the
-  full set; fix if it's truncating.
-- [ ] Run the demo (or the label graceful-degradation path) to confirm no regression.
-
-## Notes
-
-Grounded by `tasks/reference/crossproduct-demo-architecture.md`. Label *content* fixes
-are a separate task (`tasks/crossproduct-label-fixes.md`).
-
-## Open questions
-
-1. Is the static-image path kept for a reason (a fallback when `texExpToPng` is absent —
-   though `_labels.py` already no-ops gracefully)? If not, delete; if yes, wire it as
-   the documented fallback.
+- Deleted `generate_texture` and `load_and_flip_image`
+  (`src/crossproduct/crossproduct.py`), `do_draw_image`
+  (`src/crossproduct/renderer.py`), the nine `src/crossproduct/images/*.png`, and the 16
+  imports only they used (`PIL.ImageOps`, the texture GL names,
+  `GL_ELEMENT_ARRAY_BUFFER`, `GL_FALSE`).
+- `vertices_of_axis()`: the early return was inside a `for y in range(-10, 11)` loop
+  whose body never used `y`, so it always returned after the first pass. One arrow is
+  right (`do_draw_axis` rotates it onto each axis); the loop was removed and the
+  vertices are unchanged.
+- `tasks/reference/crossproduct-demo-architecture.md`: the "Dead / suspect code" and
+  "Follow-on" sections became "Axis arrows".
+- Checked: ruff (unused imports) and `ruff format` clean on the two files; `renderer`
+  and `_labels` import in the project image. **Not run:** the demo itself (the image has
+  no Xvfb, and the maintainer's display is needed); a run of `crossproduct.py` is owed.
+- The rest of the red `make format` baseline is `tasks/fix-red-format-baseline.md`.

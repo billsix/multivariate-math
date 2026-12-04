@@ -47,19 +47,12 @@ Math labels are **generated at runtime by `texExpToPng`** (the C wrapper around 
   git-clone block, ~`:74`) — the label pipeline depends on that binary being on `PATH`
   in the container.
 
-## Dead / suspect code (grounds the follow-on)
+## Axis arrows
 
-- **Vestigial static-image texture path:** `generate_texture` (`crossproduct.py:468`)
-  and `do_draw_image` (`renderer.py:482`) + the `images/*.png` assets are defined but
-  **never called in the frame loop** — superseded by the runtime `texExpToPng`
-  billboards.
-- **Suspect early return:** `vertices_of_axis()` (`renderer.py`) `return`s after
-  building a **single axis arrow's** vertices (`renderer.py:371`) — confirm whether it
-  should build the full set of arrows; as written it emits one.
-
-## Follow-on
-
-`tasks/remove-vestigial-static-image-path.md` — remove (or explicitly mark dead) the
-static-image path and unused `images/*.png`, and confirm/fix the `vertices_of_axis`
-early return. (What the labels *say* is a separate content question parked in
-`tasks/crossproduct-label-fixes.md` — out of scope here.)
+`vertices_of_axis()` (`renderer.py`, inside `do_draw_axis`) builds the vertices of one
+arrow (a shaft and a two-line head); `do_draw_axis` draws that arrow three times,
+rotated onto x, y and z. The demo has no static label images: every math label is a
+runtime `texExpToPng` billboard (`_labels.py`). The old static-image path and its
+`images/*.png` were deleted 2026-12-04
+(`tasks/archive/2026/12/04/remove-vestigial-static-image-path.md`); the label content
+question is `tasks/crossproduct-label-fixes.md`.

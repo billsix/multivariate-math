@@ -33,8 +33,6 @@ from numpy import ndarray
 from OpenGL.GL import (
     GL_ARRAY_BUFFER,
     GL_DEPTH_TEST,
-    GL_ELEMENT_ARRAY_BUFFER,
-    GL_FALSE,
     GL_FLOAT,
     GL_FRAGMENT_SHADER,
     GL_GEOMETRY_SHADER,
@@ -342,33 +340,32 @@ def do_draw_axis(
         # glColor3f(0.1,0.1,0.1)
         verts = []
 
-        for y in range(-10, 11, 1):
-            verts.append(float(0.0))
-            verts.append(float(0.0))
-            verts.append(float(0.0))
+        verts.append(float(0.0))
+        verts.append(float(0.0))
+        verts.append(float(0.0))
 
-            verts.append(float(0.0))
-            verts.append(float(1.0))
-            verts.append(float(0.0))
+        verts.append(float(0.0))
+        verts.append(float(1.0))
+        verts.append(float(0.0))
 
-            # arrow
-            verts.append(float(0.0))
-            verts.append(float(1.0))
-            verts.append(float(0.0))
+        # arrow
+        verts.append(float(0.0))
+        verts.append(float(1.0))
+        verts.append(float(0.0))
 
-            verts.append(float(0.25))
-            verts.append(float(0.75))
-            verts.append(float(0.0))
+        verts.append(float(0.25))
+        verts.append(float(0.75))
+        verts.append(float(0.0))
 
-            verts.append(float(0.0))
-            verts.append(float(1.0))
-            verts.append(float(0.0))
+        verts.append(float(0.0))
+        verts.append(float(1.0))
+        verts.append(float(0.0))
 
-            verts.append(float(-0.25))
-            verts.append(float(0.75))
-            verts.append(float(0.0))
+        verts.append(float(-0.25))
+        verts.append(float(0.75))
+        verts.append(float(0.0))
 
-            return np.array(verts, dtype=np.float32)
+        return np.array(verts, dtype=np.float32)
 
     # GL_QUADS aren't available anymore, only triangles
     # need 6 vertices instead of 4
@@ -475,71 +472,6 @@ def do_draw_axis(
     glEnable(GL_DEPTH_TEST)
 
     # clean up
-
-    glDeleteBuffers(1, [vbo])
-
-
-def do_draw_image(shader: ShaderProgram, v) -> None:
-    glUseProgram(shader)
-
-    mvpMatrixLoc = glGetUniformLocation(shader, "mvpMatrix")
-
-    vertices = np.array(
-        [
-            # Positions      # Texture Coords
-            -0.5,
-            0.5,
-            0.0,
-            0.0,
-            1.0,  # Top-left
-            0.5,
-            0.5,
-            0.0,
-            1.0,
-            1.0,  # Top-right
-            0.5,
-            -0.5,
-            0.0,
-            1.0,
-            0.0,  # Bottom-right
-            -0.5,
-            -0.5,
-            0.0,
-            0.0,
-            0.0,  # Bottom-left
-        ],
-        dtype=np.float32,
-    )
-
-    indices = np.array([0, 1, 2, 2, 3, 0], dtype=np.uint32)
-
-    vao = glGenVertexArrays(1)
-    vbo = glGenBuffers(1)
-    ebo = glGenBuffers(1)
-
-    glBindVertexArray(vao)
-
-    glBindBuffer(GL_ARRAY_BUFFER, vbo)
-    glBufferData(GL_ARRAY_BUFFER, vertices.nbytes, vertices, GL_STATIC_DRAW)
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo)
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.nbytes, indices, GL_STATIC_DRAW)
-
-    # Position attribute
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * vertices.itemsize, None)
-    glEnableVertexAttribArray(0)
-    # Texture coord attribute
-    glVertexAttribPointer(
-        1,
-        2,
-        GL_FLOAT,
-        GL_FALSE,
-        5 * vertices.itemsize,
-        ctypes.c_void_p(3 * vertices.itemsize),
-    )
-    glEnableVertexAttribArray(1)
-
-    glBindVertexArray(0)
 
     glDeleteBuffers(1, [vbo])
 
