@@ -14,13 +14,10 @@ COPY entrypoint/dotfiles/ /root/
 # host-runnable with no container runtime; the scripts take no options -- WHICH optional
 # groups run is decided here by the ARG `if` blocks. base + notebook-tex are always
 # installed; emacs/spyder are flag-gated. The dnf cache mount + keepcache stay in the
-# Dockerfile (build plumbing); `dnf upgrade` ran in the earlier layer above.
-COPY entrypoint/01-install-base.sh \
-     entrypoint/02-install-emacs.sh \
-     entrypoint/install-basedpyright.sh \
-     entrypoint/basedpyright-requirements.txt \
-     entrypoint/03-install-spyder.sh \
-     entrypoint/04-install-notebook-tex.sh /usr/local/bin/
+# Dockerfile (build plumbing); `dnf upgrade` ran in the earlier layer above. Each script is
+# bind-mounted into the RUN that uses it, so the image does not keep it; 02-install-emacs.sh
+# runs its sibling install-basedpyright.sh, which reads basedpyright-requirements.txt, so
+# those two are mounted beside it.
 
 # Toolchain + the heavy/native Python packages from dnf (the venv below is
 # --system-site-packages, so pip sees these as satisfied and doesn't re-download
@@ -32,7 +29,12 @@ COPY entrypoint/01-install-base.sh \
 # libxkbcommon are dlopen'd by GLFW's Wayland backend at window-open time --
 # the glfw rpm doesn't Require them, and only a real display exercises them
 # (found by running the demo on-screen, 2026-07-08).
-RUN --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/01-install-base.sh,target=/usr/local/bin/01-install-base.sh \
+    --mount=type=bind,source=entrypoint/02-install-emacs.sh,target=/usr/local/bin/02-install-emacs.sh \
+    --mount=type=bind,source=entrypoint/install-basedpyright.sh,target=/usr/local/bin/install-basedpyright.sh \
+    --mount=type=bind,source=entrypoint/basedpyright-requirements.txt,target=/usr/local/bin/basedpyright-requirements.txt \
+    --mount=type=bind,source=entrypoint/03-install-spyder.sh,target=/usr/local/bin/03-install-spyder.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     /usr/local/bin/01-install-base.sh && \
     if [ "$USE_EMACS" = "1" ];  then /usr/local/bin/02-install-emacs.sh;  fi && \
@@ -50,7 +52,8 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
 # the pdflatex proofs (proofs/*.tex use commath on top of the recommended
 # collections) and texExpToPng (\documentclass{standalone} + amsmath rendered
 # via latex + dvipng; anyfontsize for the DPI scaling).
-RUN --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/04-install-notebook-tex.sh,target=/usr/local/bin/04-install-notebook-tex.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     /usr/local/bin/04-install-notebook-tex.sh
 
