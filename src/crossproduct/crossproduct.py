@@ -823,10 +823,7 @@ def menubar() -> None:
     imgui.end_main_menu_bar()
 
 
-with (
-    compile_shader("lines.vert", "lines.frag", "lines.geom") as lines_shader,
-    compile_shader("image.vert", "image.frag", None) as image_shader,
-):
+with compile_shader("lines.vert", "lines.frag", "lines.geom") as lines_shader:
 
     def draw_ground(
         time: float,

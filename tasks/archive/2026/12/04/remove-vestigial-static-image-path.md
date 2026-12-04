@@ -15,6 +15,11 @@
   (`src/crossproduct/renderer.py`), the nine `src/crossproduct/images/*.png`, and the 16
   imports only they used (`PIL.ImageOps`, the texture GL names,
   `GL_ELEMENT_ARRAY_BUFFER`, `GL_FALSE`).
+- Also deleted the `image.vert` / `image.frag` shader pair and its `compile_shader` call
+  in `crossproduct.py` (bound as `image_shader`, used only by `do_draw_image`; found in
+  a second pass). Each `compile_shader` binds its own empty VAO, which stays bound, so
+  the frame loop now runs with the lines shader's VAO instead of the image shader's: the
+  same empty state.
 - `vertices_of_axis()`: the early return was inside a `for y in range(-10, 11)` loop
   whose body never used `y`, so it always returned after the first pass. One arrow is
   right (`do_draw_axis` rotates it onto each axis); the loop was removed and the
