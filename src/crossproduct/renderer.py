@@ -78,7 +78,9 @@ line_thickness = 2.0
 
 @contextmanager
 def compile_shader(
-    vert: str, frag: str, geom: str,
+    vert: str,
+    frag: str,
+    geom: str,
 ) -> Generator[ShaderProgram, None, None]:
     with open(os.path.join(pwd, vert), "r") as f:
         vs = shaders.compileShader(f.read(), GL_VERTEX_SHADER)
@@ -131,7 +133,12 @@ def do_draw_lines(
     glEnableVertexAttribArray(position)
 
     glVertexAttribPointer(
-        position, floatsPerVertex, GL_FLOAT, False, 0, ctypes.c_void_p(0),
+        position,
+        floatsPerVertex,
+        GL_FLOAT,
+        False,
+        0,
+        ctypes.c_void_p(0),
     )
 
     glBufferData(
@@ -284,7 +291,12 @@ def do_draw_vector(shader: ShaderProgram, v: Vector, width: int, height: int) ->
     glEnableVertexAttribArray(position)
 
     glVertexAttribPointer(
-        position, floatsPerVertex, GL_FLOAT, False, 0, ctypes.c_void_p(0),
+        position,
+        floatsPerVertex,
+        GL_FLOAT,
+        False,
+        0,
+        ctypes.c_void_p(0),
     )
 
     glBufferData(
@@ -388,7 +400,12 @@ def do_draw_axis(
     glEnableVertexAttribArray(position)
 
     glVertexAttribPointer(
-        position, floatsPerVertex, GL_FLOAT, False, 0, ctypes.c_void_p(0),
+        position,
+        floatsPerVertex,
+        GL_FLOAT,
+        False,
+        0,
+        ctypes.c_void_p(0),
     )
 
     glBufferData(

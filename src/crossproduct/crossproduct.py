@@ -739,7 +739,10 @@ def menubar() -> None:
         menu_action("Restart", "R", restart)
         menu_action("AutoPlay", "P", lambda: toggle("auto_play"), selected=g.auto_play)
         _, g.seconds_per_operation = imgui.slider_float(
-            "Seconds / step", g.seconds_per_operation, 0.25, 5.0,
+            "Seconds / step",
+            g.seconds_per_operation,
+            0.25,
+            5.0,
         )
         flag = REL_FLAG.get(g.step_number)
         if flag is not None:
@@ -843,7 +846,14 @@ with compile_shader("lines.vert", "lines.frag", "lines.geom") as lines_shader:
         zx: bool = False,
     ) -> None:
         do_draw_lines(
-            lines_shader, unit_circle_vertices(), time, width, height, xy, yz, zx,
+            lines_shader,
+            unit_circle_vertices(),
+            time,
+            width,
+            height,
+            xy,
+            yz,
+            zx,
         )
 
     def draw_vector(v: Vector, width: int, height: int) -> None:
