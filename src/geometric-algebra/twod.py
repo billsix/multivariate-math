@@ -13,7 +13,6 @@
 import sympy
 from galgebra.ga import Ga
 
-
 # %% [markdown]
 # Define the coordinate system
 # ----------------------------

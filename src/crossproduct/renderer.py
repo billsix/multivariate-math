@@ -22,12 +22,11 @@
 import ctypes
 import math
 import os
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Iterator
 
 import numpy as np
-import OpenGL.GL.shaders as shaders
 import pyMatrixStack as ms
 from numpy import ndarray
 from OpenGL.GL import (
@@ -60,6 +59,7 @@ from OpenGL.GL import (
     glUniformMatrix4fv,
     glUseProgram,
     glVertexAttribPointer,
+    shaders,
 )
 from OpenGL.GL.shaders import ShaderProgram
 
@@ -77,7 +77,9 @@ line_thickness = 2.0
 
 
 @contextmanager
-def compile_shader(vert: str, frag: str, geom: str) -> Iterator[ShaderProgram]:
+def compile_shader(
+    vert: str, frag: str, geom: str
+) -> Generator[ShaderProgram, None, None]:
     with open(os.path.join(pwd, vert), "r") as f:
         vs = shaders.compileShader(f.read(), GL_VERTEX_SHADER)
 
@@ -216,6 +218,7 @@ class Vector:
     g: float
     b: float
     highlight: bool = False
+    translate_amount: float = 0.0
 
     @property
     def angle_y(self) -> float:
@@ -236,30 +239,30 @@ def do_draw_vector(shader: ShaderProgram, v: Vector, width: int, height: int) ->
         verts = []
 
         for y in range(-10, 11, 1):
-            verts.append(float(0.0))
-            verts.append(float(0.0))
-            verts.append(float(0.0))
+            verts.append(0.0)
+            verts.append(0.0)
+            verts.append(0.0)
 
-            verts.append(float(0.0))
+            verts.append(0.0)
             verts.append(float(magnitude))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
             # arrow
-            verts.append(float(0.0))
+            verts.append(0.0)
             verts.append(float(magnitude))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
-            verts.append(float(0.25))
+            verts.append(0.25)
             verts.append(float(magnitude - 0.25))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
-            verts.append(float(0.0))
+            verts.append(0.0)
             verts.append(float(magnitude))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
-            verts.append(float(-0.25))
+            verts.append(-0.25)
             verts.append(float(magnitude - 0.25))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
         return np.array(verts, dtype=np.float32)
 
@@ -340,30 +343,30 @@ def do_draw_axis(
         # glColor3f(0.1,0.1,0.1)
         verts = []
 
-        verts.append(float(0.0))
-        verts.append(float(0.0))
-        verts.append(float(0.0))
+        verts.append(0.0)
+        verts.append(0.0)
+        verts.append(0.0)
 
-        verts.append(float(0.0))
-        verts.append(float(1.0))
-        verts.append(float(0.0))
+        verts.append(0.0)
+        verts.append(1.0)
+        verts.append(0.0)
 
         # arrow
-        verts.append(float(0.0))
-        verts.append(float(1.0))
-        verts.append(float(0.0))
+        verts.append(0.0)
+        verts.append(1.0)
+        verts.append(0.0)
 
-        verts.append(float(0.25))
-        verts.append(float(0.75))
-        verts.append(float(0.0))
+        verts.append(0.25)
+        verts.append(0.75)
+        verts.append(0.0)
 
-        verts.append(float(0.0))
-        verts.append(float(1.0))
-        verts.append(float(0.0))
+        verts.append(0.0)
+        verts.append(1.0)
+        verts.append(0.0)
 
-        verts.append(float(-0.25))
-        verts.append(float(0.75))
-        verts.append(float(0.0))
+        verts.append(-0.25)
+        verts.append(0.75)
+        verts.append(0.0)
 
         return np.array(verts, dtype=np.float32)
 
