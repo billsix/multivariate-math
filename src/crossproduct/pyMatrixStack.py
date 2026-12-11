@@ -140,7 +140,7 @@ class PushMatrix:
     def __enter__(self):
         __pushMatrix__(self.m)
 
-    def __exit__(self, type, val, tp):
+    def __exit__(self, exc_type, val, tp):
         __popMatrix__(self.m)
 
 
