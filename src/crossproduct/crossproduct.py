@@ -937,7 +937,8 @@ with (
 
         width, height = glfw.get_framebuffer_size(window)
         glViewport(0, 0, width, height)
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+        # PyOpenGL's bit constants are int subclasses at run time, typed as Constant.
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)  # ty: ignore[unsupported-operator]
 
         glEnable(GL_DEPTH_TEST)
 
