@@ -22,12 +22,11 @@
 import ctypes
 import math
 import os
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Iterator
 
 import numpy as np
-import OpenGL.GL.shaders as shaders
 import pyMatrixStack as ms
 from numpy import ndarray
 from OpenGL.GL import (
@@ -62,6 +61,7 @@ from OpenGL.GL import (
     glUniformMatrix4fv,
     glUseProgram,
     glVertexAttribPointer,
+    shaders,
 )
 from OpenGL.GL.shaders import ShaderProgram
 
@@ -238,30 +238,30 @@ def do_draw_vector(shader: ShaderProgram, v: Vector, width: int, height: int) ->
         verts = []
 
         for y in range(-10, 11, 1):
-            verts.append(float(0.0))
-            verts.append(float(0.0))
-            verts.append(float(0.0))
+            verts.append(0.0)
+            verts.append(0.0)
+            verts.append(0.0)
 
-            verts.append(float(0.0))
+            verts.append(0.0)
             verts.append(float(magnitude))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
             # arrow
-            verts.append(float(0.0))
+            verts.append(0.0)
             verts.append(float(magnitude))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
-            verts.append(float(0.25))
+            verts.append(0.25)
             verts.append(float(magnitude - 0.25))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
-            verts.append(float(0.0))
+            verts.append(0.0)
             verts.append(float(magnitude))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
-            verts.append(float(-0.25))
+            verts.append(-0.25)
             verts.append(float(magnitude - 0.25))
-            verts.append(float(0.0))
+            verts.append(0.0)
 
         return np.array(verts, dtype=np.float32)
 
@@ -343,30 +343,30 @@ def do_draw_axis(
         verts = []
 
         for y in range(-10, 11, 1):
-            verts.append(float(0.0))
-            verts.append(float(0.0))
-            verts.append(float(0.0))
+            verts.append(0.0)
+            verts.append(0.0)
+            verts.append(0.0)
 
-            verts.append(float(0.0))
-            verts.append(float(1.0))
-            verts.append(float(0.0))
+            verts.append(0.0)
+            verts.append(1.0)
+            verts.append(0.0)
 
             # arrow
-            verts.append(float(0.0))
-            verts.append(float(1.0))
-            verts.append(float(0.0))
+            verts.append(0.0)
+            verts.append(1.0)
+            verts.append(0.0)
 
-            verts.append(float(0.25))
-            verts.append(float(0.75))
-            verts.append(float(0.0))
+            verts.append(0.25)
+            verts.append(0.75)
+            verts.append(0.0)
 
-            verts.append(float(0.0))
-            verts.append(float(1.0))
-            verts.append(float(0.0))
+            verts.append(0.0)
+            verts.append(1.0)
+            verts.append(0.0)
 
-            verts.append(float(-0.25))
-            verts.append(float(0.75))
-            verts.append(float(0.0))
+            verts.append(-0.25)
+            verts.append(0.75)
+            verts.append(0.0)
 
             return np.array(verts, dtype=np.float32)
 

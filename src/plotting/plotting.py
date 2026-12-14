@@ -2,11 +2,10 @@
 # Plotting
 # --------
 # %%
-import sympy
-from galgebra.printer import latex
 import matplotlib.pyplot as plt
 import numpy as np
-
+import sympy
+from galgebra.printer import latex
 
 # tell sympy to use our printing by default
 sympy.init_printing(latex_printer=latex, use_latex="mathjax")
@@ -102,8 +101,7 @@ if not is_notebook():
     if __name__ == "__main__":
         import matplotlib.pyplot as plt
         import numpy as np
-
-        import matplotlib.animation as animation
+        from matplotlib import animation
 
         fig, ax = plt.subplots()
 

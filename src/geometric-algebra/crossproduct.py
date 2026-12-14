@@ -2,11 +2,11 @@
 # Cross Product
 # -------------
 # %%
-import sympy
 import galgebra
+import sympy
 from galgebra.ga import Ga
-from galgebra.printer import latex
 from galgebra.mv import Mv
+from galgebra.printer import latex
 
 # tell sympy to use our printing by default
 sympy.init_printing(latex_printer=latex, use_latex="mathjax")
