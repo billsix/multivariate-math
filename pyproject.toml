@@ -48,6 +48,10 @@ where = ["src"]
 # these vendored files on every run -- masked by the gate's green exit.)
 extend-exclude = ["entrypoint"]
 
+[tool.ruff.lint.per-file-ignores]
+# A jupytext notebook: a cell's last bare expression is the cell's displayed output.
+"src/geometric-algebra/*.py" = ["B018"]
+
 [tool.ty.src]
 # `ty check` (format.sh) also skips entrypoint/: the vendored Emacs package tree
 # under entrypoint/dotfiles/.emacs.d/elpa ships third-party Python (elpy) that

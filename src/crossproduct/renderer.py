@@ -22,7 +22,7 @@
 import ctypes
 import math
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -79,7 +79,7 @@ line_thickness = 2.0
 
 
 @contextmanager
-def compile_shader(vert: str, frag: str, geom: str) -> Iterator[ShaderProgram]:
+def compile_shader(vert: str, frag: str, geom: str | None) -> Generator[ShaderProgram]:
     with open(os.path.join(pwd, vert), "r") as f:
         vs = shaders.compileShader(f.read(), GL_VERTEX_SHADER)
 
@@ -218,6 +218,7 @@ class Vector:
     g: float
     b: float
     highlight: bool = False
+    translate_amount: float = 0.0
 
     @property
     def angle_y(self) -> float:
@@ -481,8 +482,6 @@ def do_draw_axis(
 
 def do_draw_image(shader: ShaderProgram, v) -> None:
     glUseProgram(shader)
-
-    mvpMatrixLoc = glGetUniformLocation(shader, "mvpMatrix")
 
     vertices = np.array(
         [
