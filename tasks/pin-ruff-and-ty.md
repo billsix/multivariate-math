@@ -1,6 +1,7 @@
 # Pin the format gate's ruff and ty
 
-**Status:** proposed — needs go-ahead. Created 2026-12-14 (William Emerison Six <billsix@gmail.com>).
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-14;
+branch `pin-python-deps`). Created 2026-12-14.
 **Priority:** 4
 **Difficulty:** 3
 
@@ -30,7 +31,12 @@ github.com/billsix/geometricalgebra pins them, and `entrypoint/format.sh` stays 
    install with `--force-reinstall -c constraints.txt` in the Dockerfile's pip step.
 3. `make image`, then run `format.sh`; fix anything the pinned versions report.
 
-## Open questions
+## Decisions
+
+- Open question 1 (William Emerison Six <billsix@gmail.com>, 2026-12-14): pin the whole
+  resolved Python set, as geometricalgebra does.
+
+## Open questions (answered)
 
 1. Pin only `ruff` and `ty`, or the whole resolved Python set as geometricalgebra does?
    Recommendation: the whole set, since the shared convention asks for it, and it is the
