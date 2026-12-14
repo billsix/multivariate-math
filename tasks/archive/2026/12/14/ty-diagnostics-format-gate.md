@@ -9,7 +9,7 @@ on a clean checkout, and a second run changes nothing.
 Tools: ruff 0.17.7 and ty 1.2.0, both from dnf (`entrypoint/01-install-base.sh`) and
 unpinned. With this project's minimal `[tool.ruff]` config, that ruff enables several
 hundred rules, so a newer dnf package can redden the gate with no change here; pinning is
-proposed in `tasks/pin-ruff-and-ty.md`.
+proposed in `tasks/archive/2026/12/14/pin-ruff-and-ty.md`.
 
 ## What the 119 were, and the fix for each
 
