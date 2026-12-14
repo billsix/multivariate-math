@@ -1,7 +1,7 @@
 # Triage the 302 ty diagnostics now failing the format gate
 
-**Status:** proposed — needs go-ahead (found 2026-07-29; NOT fixed that night —
-out of scope of the gate-honesty fix that surfaced it)
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-14,
+"the ty diagnostics should be fixed via discretion"; branch `fix-ty-diagnostics`)
 
 **Priority:** 4
 **Difficulty:** 6
@@ -25,6 +25,19 @@ visible in this repo:
 > vendored elpy package under `entrypoint/dotfiles/.emacs.d/elpa`: 249 of 348 diagnostics on
 > 2026-11-05. With it excluded, 99 remain, all in `src/`. Re-triage against the 99; the table below is
 > the 2026-07-29 snapshot, which included the elpa noise.
+
+## Re-triage, 2026-12-14 (ty 1.2.0, the dnf package; unpinned)
+
+`ty check` reports 99 diagnostics. 45 are in `src/crossproduct/crossproduct_old.py`, an
+untracked local file that a clean checkout does not have, so they are not this task. The
+54 in tracked code: 35 `invalid-type-form` (`any` for `Any` in `Globals`), 4
+attributes set but never declared (`Globals.vec3_after_rotate`,
+`Vector.translate_amount`), 3 `list.append` mismatches in `pyMatrixStack.py` (the stacks
+are inferred as `list[np.matrix]`), 3 + 2 in the galgebra notebook (`galgebra.mv` used
+through `import galgebra`; `display` never imported), a wrong return annotation on
+`handle_inputs`, `compile_shader`'s `geom` that may be `None` and its deprecated
+`Iterator` return, and 3 from library annotations (PyOpenGL's `Constant`,
+`glfw.set_window_monitor` refusing `None`).
 
 ## The 302, by class (from the 2026-07-29 `make format` log)
 
