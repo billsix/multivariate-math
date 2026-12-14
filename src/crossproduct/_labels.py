@@ -152,7 +152,7 @@ class LabelRenderer:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-        except Exception:
+        except (OSError, subprocess.CalledProcessError):
             return None
         return out if os.path.exists(out) else None
 
@@ -261,7 +261,8 @@ class LabelRenderer:
             GL.glDeleteBuffers(1, [self._vbo])
             GL.glDeleteVertexArrays(1, [self._vao])
             GL.glDeleteProgram(self._program)
-        except Exception:
-            pass  # context may already be gone at shutdown
+        # The GL context may already be gone at shutdown, so any GL error here is moot.
+        except Exception:  # noqa: BLE001, S110
+            pass
         if self._cachedir:
             shutil.rmtree(self._cachedir, ignore_errors=True)

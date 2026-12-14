@@ -2,11 +2,10 @@
 # Plotting
 # --------
 # %%
-import sympy
-from galgebra.printer import latex
 import matplotlib.pyplot as plt
 import numpy as np
-
+import sympy
+from galgebra.printer import latex
 
 # tell sympy to use our printing by default
 sympy.init_printing(latex_printer=latex, use_latex="mathjax")
@@ -43,7 +42,7 @@ ax.annotate(
     "local max",
     xy=(2, 1),
     xytext=(3, 1.5),
-    arrowprops=dict(facecolor="black", shrink=0.05),
+    arrowprops={"facecolor": "black", "shrink": 0.05},
 )
 ax.set_ylim(-2, 2)
 plt.show()
@@ -98,24 +97,20 @@ plt.show()
 # Animated Plot (for non-notebook)
 # --------------------------------
 # %%
-if not is_notebook():
-    if __name__ == "__main__":
-        import matplotlib.pyplot as plt
-        import numpy as np
+if not is_notebook() and __name__ == "__main__":
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib import animation
 
-        import matplotlib.animation as animation
+    fig, ax = plt.subplots()
 
-        fig, ax = plt.subplots()
+    x = np.arange(0, 2 * np.pi, 0.01)
+    (line,) = ax.plot(x, np.sin(x))
 
-        x = np.arange(0, 2 * np.pi, 0.01)
-        (line,) = ax.plot(x, np.sin(x))
+    def animate(i):
+        line.set_ydata(np.sin(x + i / 50))  # update the data.
+        return (line,)
 
-        def animate(i):
-            line.set_ydata(np.sin(x + i / 50))  # update the data.
-            return (line,)
+    ani = animation.FuncAnimation(fig, animate, interval=20, blit=True, save_count=50)
 
-        ani = animation.FuncAnimation(
-            fig, animate, interval=20, blit=True, save_count=50
-        )
-
-        plt.show()
+    plt.show()

@@ -52,23 +52,32 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     /usr/local/bin/04-install-notebook-tex.sh
 
-# Install the package + ALL its optional extras from pyproject's own
-# [project.optional-dependencies] -- the single source of truth (no
-# requirements.txt, no hardcoded package list).  At runtime `make shell`'s bind
-# mount overlays /mvm with the live host tree, so this copy only feeds this
-# build step.
+# Install the package's dependencies and ALL its optional extras from pyproject's
+# own lists -- the single source of truth (no hardcoded package list);
+# entrypoint/pyproject_requirements.py prints them as a requirements file. Every
+# version is pinned by constraints.txt (a pip freeze of a clean venv, regenerated
+# by `make update-pins`), so two builds months apart install the same packages,
+# the format gate's ruff and ty included. --force-reinstall gives /venv its own
+# copy of every package, even one a dnf python3-* package provides through
+# --system-site-packages: without it pip counts the distro copy as installed and
+# leaves it unpinned. That includes PyOpenGL, so the venv's is PyPI's, without
+# Fedora's patch that picks EGL under Wayland; the Makefile's Wayland flags set
+# PYOPENGL_PLATFORM=egl for it. Then the package itself, with --no-deps. At
+# runtime `make shell`'s bind mount overlays /mvm with the live host tree, so
+# this copy only feeds this build step. The runtime editable installs
+# (shell.sh/jupyter.sh) use uv with --no-deps: there is nothing to resolve.
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY pyproject.toml setup.py LICENSE /mvm/
 COPY src /mvm/src
-# pip, NOT uv, for this dependency-RESOLVING install: pip treats the dnf
-# packages visible through the --system-site-packages venv as already
-# satisfied, while uv resolves in isolation and installs PyPI copies into the
-# venv -- which shadow the system ones on sys.path.  That must not happen to
-# python3-pyopengl (Fedora's carries the auto-EGL-under-Wayland patch the GL
-# demos rely on).  The runtime editable installs (shell.sh/jupyter.sh) keep
-# using uv: with --no-deps there is nothing to resolve.
-RUN --mount=type=cache,target=/root/.cache/pip \
+RUN --mount=type=bind,source=constraints.txt,target=/mvm/constraints.txt \
+    --mount=type=bind,source=entrypoint/pyproject_requirements.py,target=/usr/local/bin/pyproject_requirements.py \
+    --mount=type=cache,target=/root/.cache/pip \
     export VIRTUAL_ENV_DISABLE_PROMPT=1 && source /venv/bin/activate && \
-    cd /mvm && python -m pip install --no-build-isolation ".[dev,notebooks,jupyter]" && \
+    cd /mvm && \
+    python /usr/local/bin/pyproject_requirements.py dev notebooks jupyter > /tmp/requirements.txt && \
+    pip install --force-reinstall -c constraints.txt -r /tmp/requirements.txt setuptools wheel && \
+    rm /tmp/requirements.txt && \
+    pip install --no-deps --no-build-isolation . && \
     jupytext-config set-default-viewer python && \
     jupyter labextension disable "@jupyterlab/apputils-extension:announcements"
 
