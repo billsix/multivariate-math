@@ -16,16 +16,16 @@ github.com/billsix/geometricalgebra does. This also did
   existing image (needs the network); then `make image` and the format gate.
 - `entrypoint/pyproject_requirements.py` (copied from geometricalgebra) prints those
   lists as a requirements file, so the Dockerfile installs the dependencies with
-  `pip install --force-reinstall -c constraints.txt`, then the package with
-  `--no-deps`. `ty` joined the `dev` extra; `ruff` and `ty` left the dnf list in
+  `pip install --force-reinstall -c constraints.txt`, then the package with `--no-deps`.
+  `ty` joined the `dev` extra; `ruff` and `ty` left the dnf list in
   `entrypoint/01-install-base.sh`.
 - `--force-reinstall` puts PyPI's PyOpenGL (4.0.0) in the venv, without Fedora's patch
   that picks EGL under Wayland. The Makefile's Wayland flags already set
-  `PYOPENGL_PLATFORM=egl`; its comment now says the variable is required. This
-  reverses the 2026-07-08 choice of dnf's PyOpenGL
-  (`tasks/archive/2026/07/08/debian-to-fedora44-gacalc-model.md`). That choice
-  answered a crash at `import OpenGL.GL` with no EGL library in the image; the image
-  has `mesa-libEGL` now.
+  `PYOPENGL_PLATFORM=egl`; its comment now says the variable is required. This reverses
+  the 2026-07-08 choice of dnf's PyOpenGL
+  (`tasks/archive/2026/07/08/debian-to-fedora44-gacalc-model.md`). That choice answered
+  a crash at `import OpenGL.GL` with no EGL library in the image; the image has
+  `mesa-libEGL` now.
 - With the pinned ty 1.4.0 and PyPI's PyOpenGL, the `ty: ignore[unsupported-operator]`
   on `glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)` was unused and was removed.
 
@@ -41,5 +41,5 @@ pure-Python path: correct, possibly slower.
 - `entrypoint/format.sh` in that image: exit 0, twice; the second run left 26 files
   unchanged.
 - In that image, under Wayland with `PYOPENGL_PLATFORM=egl`: the crossproduct demo ran
-  its main loop for 15 s with no error (stopped by `timeout`); the galgebra notebook
-  and `src/plotting/plotting.py` exit 0.
+  its main loop for 15 s with no error (stopped by `timeout`); the galgebra notebook and
+  `src/plotting/plotting.py` exit 0.
