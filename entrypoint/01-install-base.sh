@@ -40,7 +40,5 @@ dnf install -y \
     python3-setuptools \
     python3-sympy \
     python3-wheel \
-    ruff \
     tmux \
-    ty \
     which
