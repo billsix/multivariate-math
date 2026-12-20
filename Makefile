@@ -1,7 +1,8 @@
 .DEFAULT_GOAL := help
 
 USE_SPYDER ?= 0
-USE_EMACS ?= 0
+# Emacs is in the image by default; `make image MINIMAL_IMAGE=1` leaves it out.
+USE_EMACS ?= $(if $(filter 1,$(MINIMAL_IMAGE)),0,1)
 
 CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 CONTAINER_NAME = multivariate-math
@@ -66,11 +67,12 @@ WAYLAND_FLAGS_FOR_CONTAINER = -e "XDG_SESSION_TYPE=wayland" \
                               -v "${XDG_RUNTIME_DIR}:${XDG_RUNTIME_DIR}" \
                               $(DRI_DEVICE)
 
-# USE_EMACS=1 bind-mounts the vendored host elpa tree into the container so an
-# interactive `make shell USE_EMACS=1` can *use* the vendored packages (:U
-# chowns it to the container user, :z relabels for SELinux).  Default is off
-# (no mount).  MELPA is never contacted during a normal image build; to
-# *refresh* the vendored packages, use `make update-emacs-packages` below.
+# USE_EMACS=1 (the default) bind-mounts the vendored host elpa tree into the
+# container so `make shell` can *use* the vendored packages (:U chowns it to
+# the container user, :z relabels for SELinux).  USE_EMACS=0 (or
+# MINIMAL_IMAGE=1) mounts nothing.  MELPA is never contacted during a normal
+# image build; to *refresh* the vendored packages, use
+# `make update-emacs-packages` below.
 ifeq ($(USE_EMACS), 1)
   ELPA_MOUNT= -v $(CURDIR)/entrypoint/dotfiles/.emacs.d/elpa:/root/.emacs.d/elpa:U,z
 else
