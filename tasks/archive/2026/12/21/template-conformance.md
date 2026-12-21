@@ -8,13 +8,14 @@ William Emerison Six <billsix@gmail.com>: "go ahead with the fleet conformance c
 
 ## What was done
 
-`install-mdformat.sh` and `format-markdown.sh` replaced with runClaudeInContainer's
-current copies; `.mdformat.toml` with the downstream variant; its `exclude` key moved to
-a new `.mdformat-exclude` (`tasks/review/**`, `**/elpa/**`). Done with that review's
+`format-markdown.sh` replaced with runClaudeInContainer's current copy
+(`install-mdformat.sh` was already current); `.mdformat.toml` with the downstream
+variant; its `exclude` key moved to a new `.mdformat-exclude` (`tasks/review/**`,
+`**/elpa/**`). Done with that review's
 `tasks/adhoc/fleet-template-conformance-check/update_mdformat_copies.py`.
 
 ## Verification
 
 The new `format-markdown.sh`, run from the repository root with the pinned mdformat
 (0.7.22, a venv from `mdformat-requirements.txt`), exits 0 and changes no file. The
-image was not rebuilt: `install-mdformat.sh` only gained the `PYTHON` override.
+image needs no rebuild: `install-mdformat.sh` did not change.
